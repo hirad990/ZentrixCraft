@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Discord, Github, ArrowUpRight } from 'lucide-react';
+import { MessageCircle, Github, ArrowUpRight } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -19,7 +19,7 @@ export function Footer() {
         <div>
           <h2 className="mb-4 text-xs font-bold uppercase tracking-[.18em] text-slate-400">Community</h2>
           <div className="flex flex-col gap-3 text-sm text-slate-500"><Link href="/support/" className="hover:text-white">Player support</Link><Link href="/staff/" className="hover:text-white">Our staff</Link><Link href="/status/" className="hover:text-white">Server status</Link></div>
-          <div className="mt-5 flex gap-2"><a aria-label="Discord" href="https://discord.com" target="_blank" rel="noreferrer" className="social-link"><Discord size={16} /></a><a aria-label="GitHub repository" href="https://github.com/hirad990/ZentrixCraft" target="_blank" rel="noreferrer" className="social-link"><Github size={16} /></a><a aria-label="Project repository" href="https://github.com/hirad990/ZentrixCraft" target="_blank" rel="noreferrer" className="social-link"><ArrowUpRight size={16} /></a></div>
+          <div className="mt-5 flex gap-2"><a aria-label="Discord community" href="https://discord.com" target="_blank" rel="noreferrer" className="social-link"><MessageCircle size={16} /></a><a aria-label="GitHub repository" href="https://github.com/hirad990/ZentrixCraft" target="_blank" rel="noreferrer" className="social-link"><Github size={16} /></a><a aria-label="Project repository" href="https://github.com/hirad990/ZentrixCraft" target="_blank" rel="noreferrer" className="social-link"><ArrowUpRight size={16} /></a></div>
         </div>
       </div>
     </footer>
