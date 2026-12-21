@@ -1,0 +1,63 @@
+name: Bootstrap and publish ZentrixCraft
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Expand complete source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .bootstrap/pages-source-*.b64 | base64 --decode > /tmp/zentrixcraft-source.tar.gz
+          tar -xzf /tmp/zentrixcraft-source.tar.gz -C .
+          rm -rf .bootstrap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: publish complete ZentrixCraft source"
+            git push origin HEAD:main
+          fi
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.27.0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Type-check
+        run: pnpm typecheck
+      - name: Tests
+        run: pnpm test
+      - name: Build static site
+        run: pnpm build:pages
+      - name: Add Pages fallback files
+        run: |
+          touch out/.nojekyll
+          cp public/404.html out/404.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+    environment:
+      name: github-pages
