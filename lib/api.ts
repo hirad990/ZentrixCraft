@@ -1,5 +1,6 @@
 'use client';
 
+import { ExecutionMethod } from 'appwrite';
 import { APPWRITE_FUNCTION_ID } from '@/lib/constants';
 import { functions } from '@/lib/appwrite/client';
 import { getSessionJwt } from '@/lib/appwrite/auth';
@@ -23,6 +24,14 @@ interface RequestOptions {
   authenticated?: boolean;
 }
 
+const executionMethods = {
+  GET: ExecutionMethod.GET,
+  POST: ExecutionMethod.POST,
+  PUT: ExecutionMethod.PUT,
+  PATCH: ExecutionMethod.PATCH,
+  DELETE: ExecutionMethod.DELETE,
+} as const;
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const method = options.method ?? 'GET';
   const jwt = options.authenticated === false ? null : await getSessionJwt();
@@ -35,8 +44,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       functionId: APPWRITE_FUNCTION_ID,
       body: options.body === undefined ? '' : JSON.stringify(options.body),
       async: false,
-      path,
-      method,
+      xpath: path,
+      method: executionMethods[method],
       headers,
     });
   } catch {
