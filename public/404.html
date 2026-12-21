@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Opening ZentrixCraft…</title>
+    <script>
+      (function () {
+        var base = '/ZentrixCraft';
+        var path = window.location.pathname.replace(base, '').replace(/\/$/, '');
+        var segments = path.split('/').filter(Boolean);
+        var suffix = '';
+        if (segments.length === 2 && segments[0] === 'news') {
+          suffix = '/news/_/?slug=' + encodeURIComponent(segments[1]);
+        } else if (segments.length === 2 && segments[0] === 'support') {
+          suffix = '/support/_/?id=' + encodeURIComponent(segments[1]);
+        } else if (segments.length === 3 && segments[0] === 'admin' && segments[1] === 'users') {
+          suffix = '/admin/users/_/?userId=' + encodeURIComponent(segments[2]);
+        } else {
+          suffix = '/';
+        }
+        window.location.replace(base + suffix);
+      })();
+    </script>
+  </head>
+  <body style="background:#09090f;color:#e5e7eb;font:14px Arial,sans-serif;padding:40px">
+    Opening ZentrixCraft…
+  </body>
+</html>

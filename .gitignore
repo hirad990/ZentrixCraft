@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+coverage
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+.DS_Store
+backend/functions/zentrix-api/node_modules
+backend/functions/zentrix-api/.env

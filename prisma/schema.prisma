@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  HELPER
+  MODERATOR
+  ADMIN
+  OWNER
+}
+
+enum TicketCategory {
+  BUG
+  APPEAL
+  REPORT
+  PAYMENT
+  OTHER
+}
+
+enum TicketStatus {
+  OPEN
+  PENDING
+  CLOSED
+}
+
+model User {
+  id            String         @id @default(cuid())
+  discordId     String         @unique
+  username      String
+  avatar        String?
+  role          UserRole       @default(USER)
+  minecraftUuid String?        @unique
+  minecraftName String?
+  totalVotes    Int            @default(0)
+  voteStreak    Int            @default(0)
+  lastVoteAt    DateTime?
+  banned        Boolean        @default(false)
+  banReason     String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  votes         VoteRecord[]
+  tickets       Ticket[]       @relation("TicketAuthor")
+  assigned      Ticket[]       @relation("TicketAssignee")
+  messages      TicketMessage[]
+  newsPosts     NewsPost[]
+  notesReceived StaffNote[]    @relation("NoteTarget")
+  notesWritten  StaffNote[]    @relation("NoteAuthor")
+  auditLogs     AuditLog[]
+
+  @@index([role])
+  @@index([minecraftName])
+  @@index([banned])
+}
+
+model VoteRecord {
+  id             String   @id @default(cuid())
+  userId         String
+  site           String
+  votedAt        DateTime @default(now())
+  rewardClaimed  Boolean  @default(false)
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([site, votedAt])
+  @@index([userId, site, votedAt])
+}
+
+model Ticket {
+  id           String          @id @default(cuid())
+  authorId     String
+  subject      String
+  category     TicketCategory
+  status       TicketStatus    @default(OPEN)
+  assignedToId String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  author       User            @relation("TicketAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  assignedTo   User?           @relation("TicketAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  messages     TicketMessage[]
+
+  @@index([authorId])
+  @@index([assignedToId, status])
+  @@index([status, createdAt])
+}
+
+model TicketMessage {
+  id        String   @id @default(cuid())
+  ticketId  String
+  authorId  String
+  body      String
+  isStaff   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+  @@index([authorId])
+}
+
+model NewsPost {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String
+  body        String    @db.Text
+  coverImage  String?
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  authorId    String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  author      User      @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([published, publishedAt])
+  @@index([authorId])
+}
+
+model StaffNote {
+  id           String   @id @default(cuid())
+  targetUserId String
+  authorId     String
+  body         String   @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  targetUser   User     @relation("NoteTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+  author       User     @relation("NoteAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([targetUserId, createdAt])
+  @@index([authorId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  targetType String
+  targetId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  actor      User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+}
+
+model Announcement {
+  id        String    @id @default(cuid())
+  message   String
+  active    Boolean   @default(true)
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([active, expiresAt])
+}

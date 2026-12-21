@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: #09090f; }
+body { min-height: 100vh; margin: 0; background: #09090f; color: #f8fafc; font-family: Arial, Helvetica, sans-serif; text-rendering: optimizeLegibility; }
+button, input, select, textarea { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; }
+::selection { color: white; background: rgba(124, 58, 237, .65); }
+@layer components {
+  .panel { box-shadow: 0 18px 55px rgba(0,0,0,.2); }
+  .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(167,139,250,.4); border-radius: 13px; background: linear-gradient(145deg, rgba(124,58,237,.32), rgba(124,58,237,.08)); color: #ddd6fe; font-size: 23px; font-weight: 900; box-shadow: 0 0 30px rgba(124,58,237,.18); }
+  .brand-mark-small { width: 32px; height: 32px; border-radius: 10px; font-size: 17px; }
+  .nav-link { border-radius: 9px; padding: 10px 12px; color: #a1a1b3; font-size: 13px; font-weight: 600; transition: background .18s ease, color .18s ease; }
+  .nav-link:hover { background: rgba(255,255,255,.04); color: #fff; }
+  .nav-link-active { background: rgba(124,58,237,.13); color: #c4b5fd; }
+  .menu-item { display: flex; align-items: center; gap: 9px; border-radius: 8px; padding: 10px; color: #c4c4d2; font-size: 13px; text-align: left; }
+  .menu-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .social-link { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #29283a; border-radius: 10px; color: #8d8ca0; transition: color .2s, border-color .2s, background .2s; }
+  .social-link:hover { border-color: rgba(167,139,250,.45); background: rgba(124,58,237,.12); color: #ddd6fe; }
+  .eyebrow { color: #b7a4fb; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+  .page-heading { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 850; letter-spacing: -.055em; line-height: 1.08; }
+  .input-base { width: 100%; border: 1px solid #333146; border-radius: 11px; background: #0c0c14; padding: 12px 14px; color: #f8fafc; font-size: 14px; transition: border-color .15s, box-shadow .15s; }
+  .input-base::placeholder { color: #666579; }
+  .input-base:focus { border-color: #8b5cf6; outline: none; box-shadow: 0 0 0 3px rgba(124,58,237,.15); }
+  .table-row { border-bottom: 1px solid rgba(255,255,255,.06); }
+  .table-row:last-child { border-bottom: 0; }
+}

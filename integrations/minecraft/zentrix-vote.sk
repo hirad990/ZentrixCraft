@@ -1,0 +1,19 @@
+# ZentrixCraft NuVotifier -> Appwrite vote bridge
+# Required server plugins: NuVotifier, Skript, skript-reflect and Reqn.
+# Store {zentrix.webhook-secret} in a private server-only Skript file.
+
+import:
+    com.vexsoftware.votifier.model.VotifierEvent
+
+on VotifierEvent:
+    set {_vote} to event.getVote()
+    set {_username} to {_vote}.getUsername()
+    set {_site} to {_vote}.getServiceName()
+    set {_voteJson} to "{""username"":""%json safe {_username}%"",""site"":""%json safe {_site}%""}"
+    set {_body} to "{""method"":""POST"",""path"":""/api/minecraft/vote"",""async"":false,""headers"":{""X-Webhook-Secret"":""%json safe {zentrix.webhook-secret}%""},""body"":""%json safe {_voteJson}%""}"
+    send a "post" request to "https://fra.cloud.appwrite.io/v1/functions/zentrix-api/executions" with the headers "X-Appwrite-Project: 6b2685c000022b1bb5d8" and "Content-Type: application/json" and the body {_body}
+    set {_response} to last received http response
+    if response status code of {_response} is 201 and response body of {_response} contains "\"responseStatusCode\":201":
+        execute console command "give %{_username}% minecraft:emerald 1"
+    else:
+        send "[ZentrixCraft] Vote was not credited; review the Appwrite response." to console
