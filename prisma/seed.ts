@@ -7,7 +7,6 @@ const apiKey = process.env.APPWRITE_API_KEY;
 const ownerDiscordId = process.env.OWNER_DISCORD_ID;
 
 if (!apiKey) throw new Error('APPWRITE_API_KEY is required to seed ZentrixCraft.');
-if (!ownerDiscordId) throw new Error('OWNER_DISCORD_ID must be set to the real Discord user ID that will own this network.');
 
 const client = new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey);
 const tables = new TablesDB(client);
@@ -53,6 +52,9 @@ async function createUser(user: SeedUser): Promise<string> {
 }
 
 async function main(): Promise<void> {
+  if (!ownerDiscordId) {
+    throw new Error('OWNER_DISCORD_ID must be set to the real Discord user ID that will own this network.');
+  }
   const users: SeedUser[] = [
     { discordId: ownerDiscordId, username: 'ZentrixOwner', role: 'OWNER' },
     { discordId: 'seed-zentrix-admin', username: 'ZentrixAdmin', role: 'ADMIN' },
